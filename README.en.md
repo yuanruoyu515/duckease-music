@@ -20,16 +20,20 @@
 
 <img alt="The DuckEase app icon" src="assets/brand/app-icon.png" width="112" align="right">
 
-[MyGo 云音乐](https://github.com/egoist/mygo-cloudmusic) (MyGo Cloud Music) went offline. I wanted to keep using it, so I kept a copy of the source and started maintaining it for myself. This is that continuation, under the name **DuckEase Music**. Along the way it picked up things I wanted: an AI agent that can sort out my playlists, and a way to listen to my Spotify playlists through NetEase.
+**DuckEase Music is a Mac client for NetEase Cloud Music, and only for NetEase.** It is built on [MyGo 云音乐](https://github.com/egoist/mygo-cloudmusic) (MyGo Cloud Music), egoist's NetEase-only client with a native Go interface.
 
-The original app and most of its code are the work of **egoist and the upstream contributors**. I am maintaining a derivative, with source recovered through [LeslieYon's mirror](https://github.com/LeslieYon/mygo-cloudmusic). This is an independent project; there is no claim of an official handover or endorsement.
+MyGo 云音乐 stopped in November 2026, and its author turned the same code into [MyGo Music](https://github.com/egoist/mygo-music): a general player for local files that gets its sources from plugins, NetEase being one of them. DuckEase does the opposite: it handles NetEase alone, with no plugin layer. QR sign-in, daily picks, personal FM, heartbeat mode, podcasts and comments are built in, and the request pacing is tuned to NetEase's risk control. On top of that I added two things I wanted: an AI agent that can sort out my playlists, and a way to listen to my Spotify playlists through NetEase.
+
+DuckEase is an independent project. Its direction carries on from MyGo 云音乐, which has stopped, while the layers underneath follow upstream projects that are still maintained: the [MyGo](https://github.com/egoist/mygo) UI framework and MyGo Music are both maintained, and framework upgrades and player and lyric fixes keep coming across.
+
+The original app and most of the code underneath are the work of **egoist and the upstream contributors**. The source came from [LeslieYon's mirror](https://github.com/LeslieYon/mygo-cloudmusic). DuckEase is my own project and claims no official handover, authorization or endorsement.
 
 > [!IMPORTANT]
 > **Unofficial client, maintained in my spare time.** No affiliation with NetEase Cloud Music, NetEase, Spotify, or the original author. Playback still depends on your account, subscription, region, and the platform's response. Read the [disclaimer](DISCLAIMER.md) before signing in. It does not grant music rights or remove legal obligations.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="assets/icons/music.svg" width="22" height="22"> <b>Native and small</b><br>MyGo draws the interface directly, with no WebView. 191 MB of memory on my Mac.</td>
+    <td width="33%" valign="top"><img src="assets/icons/music.svg" width="22" height="22"> <b>NetEase only</b><br>No plugins, no general-purpose player: NetEase features live in the app itself. A native Go interface with no WebView, using 191 MB of memory on my Mac.</td>
     <td width="33%" valign="top"><img src="assets/icons/lyrics.svg" width="22" height="22"> <b>Playlists by AI agent</b><br>The app is its own MCP server. Agents such as Codex and Claude Code can read playlists, match songs in bulk, dedupe, and build new ones.</td>
     <td width="33%" valign="top"><img src="assets/icons/duck.svg" width="22" height="22"> <b>Syncing with Spotify</b><br>Your Spotify playlists sit in the sidebar and play from NetEase matches; copy, link and sync playlists either way, and edit them here. <a href="#syncing-with-spotify">How</a></td>
   </tr>
@@ -190,7 +194,22 @@ One snapshot, not a fixed memory budget or a controlled benchmark. Usage changes
 
 Availability comes from the platform. Selecting a quality does not create an entitlement to it. This project does not add subscription unlocking or a promise to bypass access restrictions. The one exception is opt-in and off by default: the **Fallback source** setting asks the third-party [GD音乐台](https://music.gdstudio.xyz) API for songs that fail to load or show greyed out. That service is free, run by someone else, for personal study only, and may stop at any time.
 
-## What changed from MyGo 云音乐
+## How it relates to MyGo
+
+Three projects come from the same code:
+
+| | MyGo 云音乐 | MyGo Music | DuckEase Music |
+|---|---|---|---|
+| **What it is** | NetEase desktop client | General player: local files, sources from plugins | NetEase desktop client |
+| **NetEase** | Built in | One plugin among others | Built in, and the only focus |
+| **Status** | Stopped November 2026, repository archived | Maintained by its author | This project, maintained by me |
+| **What DuckEase takes from it** | The idea and the code base | Player, lyric and interface fixes, ported one by one | — |
+
+The [MyGo](https://github.com/egoist/mygo) UI framework is still updated too, and DuckEase upgrades with it; it is on v0.10.0 now. Things that belong to a general player, such as the plugin system and local music folders, stay out.
+
+Versions: the current `0.1.25-duckease.N` carries over MyGo 云音乐's number. From the next release, DuckEase uses version numbers of its own.
+
+### What DuckEase adds to MyGo 云音乐
 
 - Renamed the app to **DuckEase Music**, with a duck icon and migration of older local data folders.
 - Added an MCP server and 连接 AI Agent…, so agents can read and edit your own NetEase playlists; added matched playback, copying, and syncing of Spotify playlists.
@@ -220,7 +239,7 @@ The app checks this repository's releases at launch and once a day. When a newer
 | Requirement | Notes |
 |---|---|
 | Go **1.27.4 or newer** | The version required by `go.mod` |
-| macOS **13+**, for the Mac app | This fork's local build and packaging have been checked on Apple Silicon |
+| macOS **13+**, for the Mac app | Local build and packaging have been checked on Apple Silicon |
 | Xcode, for macOS packaging | Includes `actool`, needed for the app icon; Command Line Tools alone are insufficient |
 | Network access | Required to fetch dependencies and use the platform's services |
 
@@ -235,7 +254,7 @@ go tool mygo dev
 ./scripts/build-local.sh
 ```
 
-The Apple Silicon output is in `build/darwin-arm64/`: `DuckEase Music.app` and a `.dmg`. To request a universal Mac build, use `./scripts/build-local.sh -platform darwin/universal`; Intel execution has not been verified for this fork. The inherited Windows and Linux paths are also unverified.
+The Apple Silicon output is in `build/darwin-arm64/`: `DuckEase Music.app` and a `.dmg`. To request a universal Mac build, use `./scripts/build-local.sh -platform darwin/universal`; Intel execution has not been verified. The inherited Windows and Linux paths are also unverified.
 
 Local builds have **ad hoc signatures and no Apple notarization**. They do not use the original author's Developer ID. macOS may require approval in Privacy & Security before opening a downloaded build; do not disable system-wide security protections.
 
@@ -262,9 +281,10 @@ Rights holders can open a [rights report](https://github.com/yuanruoyu515/duckea
 
 ## Credits and license
 
-- **[egoist](https://github.com/egoist) and upstream contributors** — the original [MyGo 云音乐](https://github.com/egoist/mygo-cloudmusic) app and the foundation of this fork. Their later [MyGo Music](https://github.com/egoist/mygo-music) is a separate player built from the same code.
+- **[egoist](https://github.com/egoist) and upstream contributors** — the original [MyGo 云音乐](https://github.com/egoist/mygo-cloudmusic), where DuckEase's idea and code base come from.
 - **[LeslieYon/mygo-cloudmusic](https://github.com/LeslieYon/mygo-cloudmusic)** — the preserved source used here, at `3c0eb71`.
-- **[MyGo](https://github.com/egoist/mygo)** — native application and UI framework.
+- **[MyGo](https://github.com/egoist/mygo)** — native application and UI framework; DuckEase upgrades with it.
+- **[MyGo Music](https://github.com/egoist/mygo-music)** — the author's later general-purpose player; player and lyric fixes are ported from it.
 - **[NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi)** — a reference for encryption and login flows.
 - **[folia-major](https://github.com/chthollyphile/folia-major)** — a reference for lyric animation.
 - **[GD音乐台(music.gdstudio.xyz)](https://music.gdstudio.xyz)** — the optional fallback source, an API by GD Studio, credited as the site asks.

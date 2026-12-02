@@ -20,16 +20,20 @@
 
 <img alt="DuckEase 的应用图标" src="assets/brand/app-icon.png" width="112" align="right">
 
-[MyGo Music（MyGo 云音乐）](https://github.com/egoist/mygo-cloudmusic)下线了。我还想继续用，就保留了一份源码，接着修自己碰到的问题。这个仓库是它的个人接续维护版，现在叫 **DuckEase Music**。修着修着也加了些自己想要的：让 AI agent 帮我理歌单，把 Spotify 上的歌单拿到网易云来听。
+**DuckEase Music 是一个只做网易云音乐的 Mac 客户端。** 它基于 [MyGo 云音乐](https://github.com/egoist/mygo-cloudmusic)开发，那是 egoist 用 Go 原生界面写的、专门给网易云的版本。
 
-原应用和大部分代码由 **egoist 及原项目贡献者**完成。我通过 [LeslieYon 保留的镜像](https://github.com/LeslieYon/mygo-cloudmusic)取得源码，在此基础上维护衍生版本。这里的「接续维护」是我自己的行为，不代表原作者正式移交、授权代理或背书。
+MyGo 云音乐 2026 年 11 月停了，原作者把同一套代码改成了 [MyGo Music](https://github.com/egoist/mygo-music)：一个放本地文件、靠插件接音源的通用播放器，网易云在那边是插件之一。DuckEase 反过来，只做网易云，也不设插件层：扫码登录、每日推荐、私人 FM、心动模式、播客和评论都在应用里，请求节奏也照着网易云的风控来调。在这之上，我加了两样自己想要的：让 AI agent 帮我理歌单，把 Spotify 上的歌单拿到网易云来听。
+
+DuckEase 是独立项目。产品思路接着已经停止的 MyGo 云音乐走，底层则跟着还在维护的上游更新：界面框架 [MyGo](https://github.com/egoist/mygo) 和 MyGo Music 都还在维护，框架升级、播放器和歌词的修复会继续移植过来。
+
+原应用和大部分底层代码出自 **egoist 及原项目贡献者**。源码取自 [LeslieYon 保留的镜像](https://github.com/LeslieYon/mygo-cloudmusic)。DuckEase 是我自己开的项目，不代表原作者正式移交、授权或背书。
 
 > [!IMPORTANT]
 > **非官方客户端，业余维护。** 与网易、网易云音乐、Spotify 及原作者没有隶属、合作或代言关系。能否播放仍取决于账号、会员、地区和平台返回结果。登录前请读[免责声明](DISCLAIMER.md)；声明不能授予音乐版权，也不能免除法定义务。
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="assets/icons/music.svg" width="22" height="22"> <b>原生，占得少</b><br>MyGo 直接绘制界面，不套 WebView。在我的 Mac 上占 191 MB 内存。</td>
+    <td width="33%" valign="top"><img src="assets/icons/music.svg" width="22" height="22"> <b>只做网易云</b><br>不接插件，不做通用播放器，网易云的功能都直接做在应用里。Go 原生界面，不套 WebView，在我的 Mac 上占 191 MB 内存。</td>
     <td width="33%" valign="top"><img src="assets/icons/lyrics.svg" width="22" height="22"> <b>让 AI agent 理歌单</b><br>应用本身就是 MCP 服务器。Codex、Claude Code 这类 agent 能读歌单、批量找歌、去重、建歌单。</td>
     <td width="33%" valign="top"><img src="assets/icons/duck.svg" width="22" height="22"> <b>和 Spotify 同步</b><br>Spotify 歌单显示在侧边栏，歌从网易云找来播放；两边歌单能互相复制、关联、同步，在这里也能编辑。<a href="#和-spotify-同步">看怎么用</a></td>
   </tr>
@@ -207,7 +211,22 @@ Go 原生界面，不套 WebView。下面是我自己 Mac 上的占用截图，*
 
 功能可用性由平台决定。选了某种音质，不等于获得了对应播放权限。本项目不增加会员解锁功能，也不承诺绕过访问限制。唯一的例外默认关闭、需要自己打开：设置里的「备用音源」会在歌曲加载失败或显示为灰色时，向第三方的 [GD音乐台](https://music.gdstudio.xyz) 接口取播放地址。它是别人运营的免费服务，仅限个人学习使用，可能随时停止。
 
-## 和原版有什么不同
+## 和 MyGo 的关系
+
+三个项目出自同一套代码：
+
+| | MyGo 云音乐 | MyGo Music | DuckEase Music |
+|---|---|---|---|
+| **是什么** | 网易云桌面客户端 | 通用播放器：本地文件，加插件接音源 | 网易云桌面客户端 |
+| **网易云** | 内置 | 插件之一 | 内置，只做这一家 |
+| **现状** | 2026 年 11 月停止，仓库已归档 | 原作者在维护 | 本项目，个人维护 |
+| **DuckEase 从它拿什么** | 产品思路和源码基础 | 播放器、歌词、界面的修复，逐个对照移植 | — |
+
+界面框架 [MyGo](https://github.com/egoist/mygo) 同样还在更新，DuckEase 跟着升级，现在用的是 v0.10.0。插件系统、本地音乐文件夹这些属于通用播放器的东西不往这边搬。
+
+版本号：现在的 `0.1.25-duckease.N` 沿用了 MyGo 云音乐的版本号，下个版本起 DuckEase 换用自己的版本号。
+
+### 在 MyGo 云音乐之上做了什么
 
 - 改名为 **DuckEase Music**，换了小鸭图标，保留旧版本地数据目录的迁移。
 - 新增 MCP 服务器和「连接 AI Agent…」，agent 可以读写自己的网易云歌单；新增 Spotify 歌单的匹配播放、复制和同步。
@@ -237,7 +256,7 @@ Go 原生界面，不套 WebView。下面是我自己 Mac 上的占用截图，*
 | 需要 | 说明 |
 |---|---|
 | Go **1.27.4 或更新版本** | 以 `go.mod` 为准 |
-| macOS **13+** | 本分支已在 Apple Silicon 上验证本地构建 |
+| macOS **13+** | 已在 Apple Silicon 上验证本地构建 |
 | Xcode | 打包图标需要其中的 `actool`，只有 Command Line Tools 不够 |
 | 网络 | 用于拉取依赖、访问平台服务 |
 
@@ -252,7 +271,7 @@ go tool mygo dev
 ./scripts/build-local.sh
 ```
 
-Apple Silicon 产物在 `build/darwin-arm64/`，包含 `DuckEase Music.app` 和 `.dmg`。要构建通用 Mac 版本，运行 `./scripts/build-local.sh -platform darwin/universal`；本分支尚未验证 Intel 实机运行，继承的 Windows、Linux 构建路径也未验证。
+Apple Silicon 产物在 `build/darwin-arm64/`，包含 `DuckEase Music.app` 和 `.dmg`。要构建通用 Mac 版本，运行 `./scripts/build-local.sh -platform darwin/universal`；尚未验证 Intel 实机运行，继承的 Windows、Linux 构建路径也未验证。
 
 本地构建仅使用 **ad hoc 签名，未经 Apple 公证**，不使用原作者的 Developer ID。下载的构建可能需要在「隐私与安全性」里批准打开；不要关闭系统整体安全保护。
 
@@ -279,9 +298,10 @@ Apple Silicon 产物在 `build/darwin-arm64/`，包含 `DuckEase Music.app` 和 
 
 ## 致谢与许可
 
-- **[egoist](https://github.com/egoist) 及原项目贡献者**：MyGo Music 的原始开发与本分支的基础。
+- **[egoist](https://github.com/egoist) 及原项目贡献者**：开发了 [MyGo 云音乐](https://github.com/egoist/mygo-cloudmusic)，DuckEase 的思路和基础都来自它。
 - **[LeslieYon/mygo-cloudmusic](https://github.com/LeslieYon/mygo-cloudmusic)**：本项目采用的源码保留镜像，基点 `3c0eb71`。
-- **[MyGo](https://github.com/egoist/mygo)**：原生应用与 UI 框架。
+- **[MyGo](https://github.com/egoist/mygo)**：原生应用与 UI 框架，DuckEase 跟着它升级。
+- **[MyGo Music](https://github.com/egoist/mygo-music)**：原作者后续的通用播放器，播放器和歌词的修复从这里对照移植。
 - **[NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi)**：加密和登录流程参考。
 - **[folia-major](https://github.com/chthollyphile/folia-major)**：歌词动画参考。
 - **[GD音乐台(music.gdstudio.xyz)](https://music.gdstudio.xyz)**：可选的备用音源，由 GD Studio 提供，按站方要求注明出处。
