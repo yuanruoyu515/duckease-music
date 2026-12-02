@@ -57,83 +57,64 @@ h2 { font-size: 72px; line-height: 1.2; font-weight: 800; letter-spacing: -1px; 
 </head>
 <body>
 
-<!-- 1 cover -->
+<!-- 1 -->
 <section class="page" data-p="1" style="background: linear-gradient(180deg,#fff 0%, #fbfaf7 100%);">
-  <div class="kicker">一个只做<span class="ne-t">网易云</span>的 Mac 客户端</div>
-  <h1 style="margin-top: 30px;">让 AI 理歌单，<br>和 <span class="sp-t">Spotify</span> 互通</h1>
+  <div class="kicker"><span class="ne-t">网易云音乐</span> · Mac 第三方客户端</div>
+  <h1 style="margin-top: 30px;">占得少、放得顺的<br><span class="ne-t">网易云</span>客户端</h1>
   <div style="display:flex; gap: 16px; margin-top: 40px; flex-wrap: wrap;">
     <span class="pill"><i style="background:var(--duck)"></i>原生绘制，不套网页</span>
-    <span class="pill"><i style="background:var(--duck)"></i>自带 MCP</span>
-    <span class="pill"><i style="background:var(--sp)"></i>Spotify 歌单同步</span>
+    <span class="pill"><i style="background:var(--duck)"></i>内存 191 MB</span>
+    <span class="pill"><i style="background:var(--duck)"></i>切歌马上出声</span>
   </div>
   <img class="shot" src="shots/home-light.png" alt="" style="margin-top: 64px;">
   <div style="display:flex; align-items:center; gap: 28px; background:#fff; border-radius: 34px; padding: 30px 36px; margin-top: auto; margin-bottom: 70px; border:1px solid var(--line); box-shadow: 0 20px 50px -30px rgba(0,0,0,.25);">
     <div class="logo duck sm"><img src="../../assets/brand/app-icon.png" alt=""></div>
     <div>
       <div style="font-size: 44px; font-weight: 800;">DuckEase Music</div>
-      <div style="font-size: 30px; color: var(--muted); margin-top: 6px;">开源 · 免费 · macOS 13 以上</div>
+      <div style="font-size: 30px; color: var(--muted); margin-top: 6px;">开源 · 免费 · 还能接 AI、连 Spotify</div>
     </div>
   </div>
   <div class="foot"><span>非官方客户端，与网易云音乐、Spotify 无关</span><span>界面截图为演示数据</span></div>
 </section>
 
-<!-- 2 what's different -->
+<!-- 2 -->
 <section class="page" data-p="2">
-  <div class="kicker">网易云的第三方客户端不少</div>
-  <h2 style="margin: 24px 0 48px;">DuckEase 多了<br>这几样</h2>
-  <div style="display:flex; flex-direction:column; gap: 26px;">
-    <div class="pain"><div class="n">1</div><div><div class="q">AI 能直接动你的歌单</div><div class="a">应用自带 MCP 服务器。查重、按歌名清单建歌单、挑出某个歌手的歌，跟 Codex、Claude 说一句就行</div></div></div>
-    <div class="pain"><div class="n">2</div><div><div class="q">Spotify 歌单拿来用网易云放</div><div class="a">每首歌在网易云找对应的那首；两边歌单能互相复制、关联、同步，点红心还能同时进 Spotify</div></div></div>
-    <div class="pain"><div class="n">3</div><div><div class="q">Go 原生绘制，不是网页壳</div><div class="a">不用 Electron，不套 WebView。作者的 Mac 上占 191 MB 内存</div></div></div>
-    <div class="pain"><div class="n">4</div><div><div class="q">请求照着风控节奏来</div><div class="a">批量改歌单逐个发、留间隔；碰到 -460 就停下冷却，不会一口气跳过整张歌单</div></div></div>
+  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#fff0f1; color:var(--duck);">轻</span><span class="kicker">不是网页壳</span></div>
+  <h2 style="margin: 24px 0 20px;">用 Go 直接画界面，<br>占得少</h2>
+  <p class="note" style="margin-bottom: 56px;">很多桌面客户端其实是套了一个浏览器（Electron、WebView）。DuckEase 的界面是<b>原生绘制</b>的，没有网页那一层。</p>
+  <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px;">
+    <div class="pain" style="flex-direction:column; gap: 6px; padding: 44px 30px;"><div style="font-size: 76px; font-weight: 800; color: var(--duck); letter-spacing:-2px;">191<span style="font-size: 36px;"> MB</span></div><div class="a" style="margin:0;">作者 Mac 上的内存占用</div></div>
+    <div class="pain" style="flex-direction:column; gap: 6px; padding: 44px 30px;"><div style="font-size: 76px; font-weight: 800; color: var(--duck); letter-spacing:-2px;">14<span style="font-size: 36px;"> MB</span></div><div class="a" style="margin:0;">安装包，Intel 和 Apple 芯片通用</div></div>
+    <div class="pain" style="flex-direction:column; gap: 6px; padding: 44px 30px;"><div style="font-size: 76px; font-weight: 800; color: var(--duck); letter-spacing:-2px;">13<span style="font-size: 36px;">+</span></div><div class="a" style="margin:0;">macOS 13 及以上</div></div>
   </div>
-  <div class="foot"><span>DuckEase Music</span><span>2 / 7</span></div>
+  <div class="cell" style="margin-top: 56px; padding: 30px 34px; box-shadow: 0 20px 50px -30px rgba(0,0,0,.25);">
+    <div style="font-size: 26px; color: var(--muted); margin-bottom: 14px;">活动监视器里的样子</div>
+    <img src="../../assets/screenshots/memory-macos.png" alt="" style="width: 100%; border-radius: 12px; border:1px solid var(--line);">
+  </div>
+  <div class="grid2" style="margin-top: 56px;">
+    <div class="pain" style="padding: 26px 30px;"><div><div class="q" style="font-size: 33px;">浅色、深色、跟随系统</div><div class="a" style="font-size: 26px;">侧边栏每一项都能关掉、调顺序</div></div></div>
+    <div class="pain" style="padding: 26px 30px;"><div><div class="q" style="font-size: 33px;">键盘就能操作</div><div class="a" style="font-size: 26px;">空格暂停，⌘F 搜索，⌘D 喜欢</div></div></div>
+  </div>
+  <p class="note" style="margin-top: 48px; font-size: 26px;">191 MB 是作者一次本机截图，不是固定上限，会随播放、封面和缓存变化。</p>
+  <div class="foot"><span>DuckEase Music</span><span>2 / 8</span></div>
 </section>
 
-<!-- 3 AI -->
+<!-- 3 -->
 <section class="page" data-p="3">
-  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#fff0f1; color:var(--duck);">AI 理歌单</span><span class="kicker">点几百下鼠标的活，说一句</span></div>
-  <h2 style="margin: 24px 0 20px;">跟 AI 说一句，<br>歌单就理好了</h2>
-  <p class="note" style="margin-bottom: 40px;">左下角头像 →「连接 AI Agent…」。<b>Codex、Claude Code、Claude Desktop、Cursor</b> 点一下就接好；别的 AI 复制一段话给它，让它自己接。</p>
-  <img class="shot" src="shots/agents-light.png" alt="" style="width: 84%; margin: 0 auto;">
-  <div style="display:flex; flex-direction:column; gap: 14px; margin-top: 34px;">
-    <div class="say">「把这几个歌单里重复的歌删掉」</div>
-    <div class="say">「照这份歌名清单建一个歌单」</div>
-    <div class="say">「把喜欢里周杰伦的歌挑出来」</div>
+  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#fff0f1; color:var(--duck);">顺</span><span class="kicker">听歌的时候不卡、不断</span></div>
+  <h2 style="margin: 24px 0 60px;">切歌马上出声，<br>不会一路跳歌</h2>
+  <div style="display:flex; flex-direction:column; gap: 34px;">
+    <div class="pain" style="padding: 44px 44px;"><div class="n">1</div><div><div class="q" style="font-size: 44px;">提前下好下一首</div><div class="a" style="font-size: 33px;">当前这首放满 10 秒就下载下一首，切歌几乎马上出声</div></div></div>
+    <div class="pain" style="padding: 44px 44px;"><div class="n">2</div><div><div class="q" style="font-size: 44px;">听过的歌存在本机</div><div class="a" style="font-size: 33px;">再听不用等，上限可调；下次打开接着上次的进度</div></div></div>
+    <div class="pain" style="padding: 44px 44px;"><div class="n">3</div><div><div class="q" style="font-size: 44px;">碰到风控就停下来等</div><div class="a" style="font-size: 33px;">网易云回 -460 时停下冷却，提示稍后再放，不会一口气跳过整张歌单</div></div></div>
+    <div class="pain" style="padding: 44px 44px;"><div class="n">4</div><div><div class="q" style="font-size: 44px;">请求不扎堆</div><div class="a" style="font-size: 33px;">批量加歌、删歌单逐个发、留间隔，账号不容易被风控盯上</div></div></div>
   </div>
-  <div class="foot"><span>界面截图为演示数据</span><span>3 / 7</span></div>
+  <div class="foot"><span>DuckEase Music</span><span>3 / 8</span></div>
 </section>
 
-<!-- 4 Spotify -->
+<!-- 4 -->
 <section class="page" data-p="4">
-  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#e8f8ee; color:#12803c;">Spotify</span><span class="kicker">两边的歌单接起来</span></div>
-  <h2 style="margin: 24px 0 20px;"><span class="sp-t">Spotify</span> 歌单，<br>用<span class="ne-t">网易云</span>来放</h2>
-  <p class="note" style="margin-bottom: 40px;">Spotify 歌单出现在侧边栏，每首歌按歌名、歌手、时长在网易云找<b>对应的那首</b>。找不到的列在最底下，点一下手动配。</p>
-  <img class="shot" src="shots/spotify-light.png" alt="">
-  <div class="grid2" style="margin-top: 36px;">
-    <div class="pain" style="padding: 24px 28px;"><div><div class="q" style="font-size: 33px;">互相复制、同步</div><div class="a" style="font-size: 26px;">关联后单向或双向同步，只加不删，你删掉的不会被加回来</div></div></div>
-    <div class="pain" style="padding: 24px 28px;"><div><div class="q" style="font-size: 33px;">红心同时进 Spotify</div><div class="a" style="font-size: 26px;">在网易云点红心，歌也进你指定的 Spotify 歌单</div></div></div>
-  </div>
-  <p class="note" style="margin-top: 30px; font-size: 28px;">这里不播 Spotify 的音频，放的是网易云里的那首。</p>
-  <div class="foot"><span>界面截图为演示数据</span><span>4 / 7</span></div>
-</section>
-
-<!-- 5 playlists -->
-<section class="page" data-p="5">
-  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#fff0f1; color:var(--duck);">歌单管理</span><span class="kicker">不靠 AI 也好管</span></div>
-  <h2 style="margin: 24px 0 20px;">一次选一堆，<br>一起搬</h2>
-  <p class="note" style="margin-bottom: 36px;">点歌就是勾选，Shift 连选，⌘A 全选，选中的歌<b>加到、移到</b>别的歌单或直接移除。</p>
-  <img class="shot" src="shots/picking-light.png" alt="">
-  <div class="grid2" style="margin-top: 30px;">
-    <div class="cell"><img src="shots/manager-light.png" alt="" style="height: 165px;"><div class="c"><b>管理歌单</b><span>几个歌单合成一个，收藏的复制成自己的</span></div></div>
-    <div class="cell"><img src="shots/cover-picker-light.png" alt="" style="height: 165px;"><div class="c"><b>换封面</b><span>从歌单里的专辑封面挑，或用本机图片</span></div></div>
-  </div>
-  <div class="foot"><span>界面截图为演示数据</span><span>5 / 7</span></div>
-</section>
-
-<!-- 6 everything else -->
-<section class="page" data-p="6">
-  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#fdecef; color:var(--ne);">网易云</span><span class="kicker">听歌的部分</span></div>
+  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#fdecef; color:var(--ne);">网易云</span><span class="kicker">基本功</span></div>
   <h2 style="margin: 24px 0 20px;">网易云该有的，<br>都在</h2>
   <p class="note" style="margin-bottom: 36px;">登你自己的账号，扫码就行。推荐按你的口味来，能播什么、什么音质，仍取决于你的账号和会员。</p>
   <div class="grid2">
@@ -143,13 +124,54 @@ h2 { font-size: 72px; line-height: 1.2; font-weight: 800; letter-spacing: -1px; 
     <div class="cell"><img src="shots/wall-light.png" alt="" style="height: 250px;"><div class="c"><b>选歌</b><span>待播清单铺成一排封面</span></div></div>
   </div>
   <div class="list" style="margin-top: 32px;">
-    <span>私人 FM</span><span>心动模式</span><span>播客</span><span>间奏热评</span><span>音量均衡</span><span>预载下一首</span><span>歌曲缓存</span><span>深色模式</span>
+    <span>私人 FM</span><span>心动模式</span><span>播客</span><span>间奏热评</span><span>音量均衡</span><span>排行榜</span><span>歌手、专辑页</span><span>标准到 Hi-Res</span>
   </div>
-  <div class="foot"><span>界面截图为演示数据</span><span>6 / 7</span></div>
+  <div class="foot"><span>界面截图为演示数据</span><span>4 / 8</span></div>
 </section>
 
-<!-- 7 notes -->
+<!-- 5 -->
+<section class="page" data-p="5">
+  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#fff0f1; color:var(--duck);">AI 理歌单</span><span class="kicker">特色 · 点几百下鼠标的活，说一句</span></div>
+  <h2 style="margin: 24px 0 20px;">跟 AI 说一句，<br>歌单就理好了</h2>
+  <p class="note" style="margin-bottom: 40px;">左下角头像 →「连接 AI Agent…」。<b>Codex、Claude Code、Claude Desktop、Cursor</b> 点一下就接好；别的 AI 复制一段话给它，让它自己接。</p>
+  <img class="shot" src="shots/agents-light.png" alt="" style="width: 84%; margin: 0 auto;">
+  <div style="display:flex; flex-direction:column; gap: 14px; margin-top: 34px;">
+    <div class="say">「把这几个歌单里重复的歌删掉」</div>
+    <div class="say">「照这份歌名清单建一个歌单」</div>
+    <div class="say">「把喜欢里周杰伦的歌挑出来」</div>
+  </div>
+  <div class="foot"><span>界面截图为演示数据</span><span>5 / 8</span></div>
+</section>
+
+<!-- 6 -->
+<section class="page" data-p="6">
+  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#e8f8ee; color:#12803c;">Spotify</span><span class="kicker">特色 · 两边的歌单接起来</span></div>
+  <h2 style="margin: 24px 0 20px;"><span class="sp-t">Spotify</span> 歌单，<br>用<span class="ne-t">网易云</span>来放</h2>
+  <p class="note" style="margin-bottom: 40px;">Spotify 歌单出现在侧边栏，每首歌按歌名、歌手、时长在网易云找<b>对应的那首</b>。找不到的列在最底下，点一下手动配。</p>
+  <img class="shot" src="shots/spotify-light.png" alt="">
+  <div class="grid2" style="margin-top: 36px;">
+    <div class="pain" style="padding: 24px 28px;"><div><div class="q" style="font-size: 33px;">互相复制、同步</div><div class="a" style="font-size: 26px;">关联后单向或双向同步，只加不删，你删掉的不会被加回来</div></div></div>
+    <div class="pain" style="padding: 24px 28px;"><div><div class="q" style="font-size: 33px;">红心同时进 Spotify</div><div class="a" style="font-size: 26px;">在网易云点红心，歌也进你指定的 Spotify 歌单</div></div></div>
+  </div>
+  <p class="note" style="margin-top: 30px; font-size: 28px;">这里不播 Spotify 的音频，放的是网易云里的那首。</p>
+  <div class="foot"><span>界面截图为演示数据</span><span>6 / 8</span></div>
+</section>
+
+<!-- 7 -->
 <section class="page" data-p="7">
+  <div style="display:flex; gap: 18px; align-items:center;"><span class="tag" style="background:#fff0f1; color:var(--duck);">歌单管理</span><span class="kicker">特色 · 不靠 AI 也好管</span></div>
+  <h2 style="margin: 24px 0 20px;">一次选一堆，<br>一起搬</h2>
+  <p class="note" style="margin-bottom: 36px;">点歌就是勾选，Shift 连选，⌘A 全选，选中的歌<b>加到、移到</b>别的歌单或直接移除。</p>
+  <img class="shot" src="shots/picking-light.png" alt="">
+  <div class="grid2" style="margin-top: 30px;">
+    <div class="cell"><img src="shots/manager-light.png" alt="" style="height: 165px;"><div class="c"><b>管理歌单</b><span>几个歌单合成一个，收藏的复制成自己的</span></div></div>
+    <div class="cell"><img src="shots/cover-picker-light.png" alt="" style="height: 165px;"><div class="c"><b>换封面</b><span>从歌单里的专辑封面挑，或用本机图片</span></div></div>
+  </div>
+  <div class="foot"><span>界面截图为演示数据</span><span>7 / 8</span></div>
+</section>
+
+<!-- 8 -->
+<section class="page" data-p="8">
   <div class="kicker">用之前先知道</div>
   <h2 style="margin: 24px 0 44px;">几件要说清楚的事</h2>
   <div style="display:flex; flex-direction:column; gap: 52px;">
@@ -162,7 +184,7 @@ h2 { font-size: 72px; line-height: 1.2; font-weight: 800; letter-spacing: -1px; 
     <div class="logo duck sm"><img src="../../assets/brand/app-icon.png" alt=""></div>
     <div style="font-size: 36px; font-weight: 700;">GitHub 搜 <span style="font-family: CG; color: var(--duck);">duckease-music</span></div>
   </div>
-  <div class="foot"><span>非官方客户端，与网易云音乐、Spotify 无关</span><span>7 / 7</span></div>
+  <div class="foot"><span>非官方客户端，与网易云音乐、Spotify 无关</span><span>8 / 8</span></div>
 </section>
 
 <script>
