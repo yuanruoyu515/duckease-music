@@ -1,4 +1,7 @@
-<img alt="For study and discussion only. Delete within 24 hours of downloading." src="assets/brand/notice-en.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/notice-en-dark.png">
+  <img alt="For study and discussion only. Please delete it within 24 hours of downloading. Unofficial client" src="assets/brand/notice-en-light.png" width="100%">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.png">
