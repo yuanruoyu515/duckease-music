@@ -6,23 +6,14 @@ Spotify 的音频不会在这里播放：Web API 不提供音频，能放的只�
 
 ## 连接
 
-Spotify 只给个人开发者 app 开放接口，所以要自己建一个，几分钟的事：
-
-设置里有一步一步的指引，照着点就行：
-
-1. 用你的 Spotify 账号登录 [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)（设置里有「打开」按钮），点 Create app。
-2. 名字和描述随便填。Redirect URI 填 `http://127.0.0.1:43821/callback`，一个字都不能差（设置里有「复制地址」）。APIs used 勾 Web API。
-3. 建好后打开 app 的 Settings，复制 Client ID。
-4. 在 DuckEase Music 的「设置 → Spotify」里粘贴 Client ID，点「连接」，在浏览器里点同意。位数不对时设置里会提示。
+先用有 Spotify Premium 的账号建一个开发者应用，再把 Client ID 填到「设置 → Spotify」。[Spotify Web API 创建指引](SPOTIFY-API.md)
 
 0.1.25-duckease.8 之前连接过的，要在设置里点一次「重新连接」：读写“喜欢的歌曲”需要多两项授权（`user-library-read`、`user-library-modify`），Client ID 不用重填。
 
 不需要 Client Secret。登录走 PKCE，令牌存在钥匙串里，和网易云的登录态放在一起。
 
-Spotify 从 2026 年 3 月起的限制：
+Spotify Personal（个人）档的接口限制：
 
-- 开发者模式的 app，**所有者要有 Spotify Premium**，否则接口全部拒绝。
-- 一个 app 最多 5 个用户。只给自己用就不用管；给别人用，要在 Dashboard 的 User Management 里加上他的 Spotify 邮箱。
 - Web API 只开放**自己创建或参与协作的歌单**里的歌。收藏的别人的歌单和 Spotify 官方歌单，改从它的公开播放页（`open.spotify.com/embed/playlist/…`，网站嵌入用的那种）读，只能读到前 100 首，没有专辑信息；私密歌单读不了。这个页面不是正式接口，Spotify 改版就可能失效。想要完整的，在 Spotify 里把它复制成自己的歌单。
 - 搜索每次最多返回 10 条，调用额度按开发者账号合计。
 

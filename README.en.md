@@ -84,7 +84,9 @@ DuckEase Music connects Spotify and NetEase: your Spotify playlists sit in the s
   </tr>
 </table>
 
-**Connecting** takes a Spotify developer app of your own, free and about three minutes: create one in the [Developer Dashboard](https://developer.spotify.com/dashboard) with the redirect URI `http://127.0.0.1:43821/callback` and Web API ticked, paste its Client ID under Settings → Spotify, and click 连接 (Connect). Login uses PKCE, needs no client secret, and keeps its tokens in the Keychain. Under Spotify's rules since 2026, **the app's owner needs Premium**, and up to five other users can be added in its User Management. If you connected before 0.1.25-duckease.8, click 重新连接 (Reconnect) once to allow Liked Songs.
+Create a developer app using a Spotify Premium account. Set the redirect URI to `http://127.0.0.1:43821/callback` and select Web API. Paste the Client ID under Settings → Spotify, click 连接 (Connect), and approve access in your browser. DuckEase uses PKCE and keeps the tokens in the Keychain. A Personal app can add up to five other accounts in User Management. [Spotify Web API setup guide (Chinese)](docs/SPOTIFY-API.md)
+
+If you connected before 0.1.25-duckease.8, click 重新连接 (Reconnect) to grant access to Liked Songs.
 
 | | |
 |---|---|

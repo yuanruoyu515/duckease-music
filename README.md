@@ -86,13 +86,9 @@ DuckEase Music 把 Spotify 和网易云接了起来：Spotify 歌单出现在侧
 
 ### 连上 Spotify
 
-Spotify 不给第三方软件统一的接口，每个人要建一个自己的开发者 app，拿到它的 Client ID。免费，大约 3 分钟：
+用有 Spotify Premium 的账号创建开发者应用，把 Client ID 粘到「设置 → Spotify」，点「连接」，再在浏览器里授权。[Spotify Web API 创建指引](docs/SPOTIFY-API.md)
 
-1. 用你的 Spotify 账号登录 [Developer Dashboard](https://developer.spotify.com/dashboard)，点 Create app。
-2. 名字和描述随便填。Redirect URI 填 `http://127.0.0.1:43821/callback`，一个字都不能差。API 勾 Web API。
-3. 打开刚建的 app 的 Settings，复制 Client ID，粘到「设置 → Spotify」，点「连接」，在浏览器里点 Agree。
-
-走 PKCE，不需要 Client Secret，令牌存在钥匙串里。按 Spotify 2026 年起的规定，**建 app 的账号要有 Premium**；只给自己用不用管名单，给别人用要在 app 的 User Management 里加上他们的邮箱，最多 5 人。0.1.25-duckease.8 之前连过的，在设置里点一次「重新连接」，授权读写“喜欢的歌曲”。
+0.1.25-duckease.8 之前连过的，在设置里点一次「重新连接」，授权读写“喜欢的歌曲”。
 
 ### 能做什么
 
