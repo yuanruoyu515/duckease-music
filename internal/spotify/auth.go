@@ -141,6 +141,10 @@ func load() *session {
 // process, needn't refresh it at once. mu is held.
 func save(s *session) error {
 	cur, loadedAt = s, time.Now()
+	return writeSession(s)
+}
+
+func writeSession(s *session) error {
 	b, _ := json.Marshal(s)
 	return writeSecret(b)
 }
@@ -200,23 +204,25 @@ type Login struct {
 	verifier string
 	state    string
 	ln       net.Listener
-	cancel   chan struct{}
-	once     sync.Once
 }
 
 // StartLogin starts connecting with the client id of the listener's app,
 // with PKCE, which needs no client secret.
 func StartLogin(clientID string) (*Login, error) {
+	u, _ := url.Parse(RedirectURI)
+	return startLogin(clientID, u.Host)
+}
+
+func startLogin(clientID, addr string) (*Login, error) {
 	clientID = strings.TrimSpace(clientID)
 	if len(clientID) != 32 {
 		return nil, errors.New("spotify: a client id is 32 letters and digits, from the app's page on developer.spotify.com")
 	}
-	u, _ := url.Parse(RedirectURI)
-	ln, err := net.Listen("tcp", u.Host)
+	ln, err := net.Listen("tcp", addr)
 	if err != nil {
-		return nil, fmt.Errorf("spotify: listen on %s: %w", u.Host, err)
+		return nil, fmt.Errorf("spotify: listen on %s: %w", addr, err)
 	}
-	l := &Login{clientID: clientID, verifier: random(48), state: random(16), ln: ln, cancel: make(chan struct{})}
+	l := &Login{clientID: clientID, verifier: random(48), state: random(16), ln: ln}
 	sum := sha256.Sum256([]byte(l.verifier))
 	q := url.Values{
 		"client_id":             {clientID},
@@ -234,25 +240,27 @@ func StartLogin(clientID string) (*Login, error) {
 const donePage = `<!doctype html><meta charset="utf-8"><title>DuckEase Music</title>
 <body style="font:16px -apple-system,sans-serif;text-align:center;padding-top:20vh">%s</body>`
 
-// Wait waits for Spotify to send the listener back, until ctx ends, then
-// trades the code for tokens and keeps them.
-func (l *Login) Wait(ctx context.Context) error {
+// Wait reports when Spotify sends an authorization code, then checks the
+// account before keeping its session. The context can cancel either step.
+func (l *Login) Wait(ctx context.Context, authorized func()) error {
 	defer l.ln.Close()
 	type result struct {
 		code string
 		err  error
 	}
 	got := make(chan result, 1)
-	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := &http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/callback" {
 			http.NotFound(w, r)
 			return
 		}
 		q := r.URL.Query()
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
 		switch {
 		case q.Get("state") != l.state:
-			fmt.Fprintf(w, donePage, "这个链接已经失效，请回到 DuckEase Music 重新连接。")
+			w.WriteHeader(http.StatusBadRequest)
+			fmt.Fprintf(w, donePage, "这是上一次连接的页面。请继续在 DuckEase Music 刚打开的授权页操作。")
 			return
 		case q.Get("error") != "":
 			fmt.Fprintf(w, donePage, "没有连接 Spotify。可以关掉这个页面了。")
@@ -261,28 +269,45 @@ func (l *Login) Wait(ctx context.Context) error {
 			default:
 			}
 			return
+		case q.Get("code") == "":
+			w.WriteHeader(http.StatusBadRequest)
+			fmt.Fprintf(w, donePage, "Spotify 没有返回授权码，请回到 DuckEase Music 查看连接结果。")
+			select {
+			case got <- result{err: errors.New("spotify: missing authorization code")}:
+			default:
+			}
+			return
 		}
-		fmt.Fprintf(w, donePage, "已连接 Spotify，可以回到 DuckEase Music 了。")
+		fmt.Fprintf(w, donePage, "已收到 Spotify 授权。请回到 DuckEase Music 查看连接结果。")
 		select {
 		case got <- result{code: q.Get("code")}:
 		default:
 		}
 	})}
 	go srv.Serve(l.ln)
-	defer srv.Close()
+	defer func() {
+		// Give the browser's response time to reach it before closing the socket.
+		shutdown, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		if err := srv.Shutdown(shutdown); err != nil {
+			srv.Close()
+		}
+	}()
 	var r result
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
-	case <-l.cancel:
-		return errors.New("spotify: login canceled")
 	case r = <-got:
 	}
 	if r.err != nil {
 		return r.err
 	}
-	s := &session{ClientID: l.clientID}
-	if err := s.token(url.Values{
+	if authorized != nil {
+		authorized()
+	}
+	// An omitted scope means the authorization granted the requested scopes.
+	s := &session{ClientID: l.clientID, Scope: Scopes}
+	if err := s.token(ctx, url.Values{
 		"grant_type":    {"authorization_code"},
 		"code":          {r.code},
 		"redirect_uri":  {RedirectURI},
@@ -290,30 +315,41 @@ func (l *Login) Wait(ctx context.Context) error {
 	}); err != nil {
 		return err
 	}
-	mu.Lock()
-	before := cur
-	cur, loadedAt = s, time.Now()
-	mu.Unlock()
-	me, err := Me()
-	if err != nil {
-		mu.Lock()
-		cur = before // not connected after all
-		mu.Unlock()
+	if s.Refresh == "" || s.Access == "" {
+		return errors.New("spotify: missing login tokens")
+	}
+	var me User
+	if err := callWithToken(ctx, s.Access, http.MethodGet, "/me", nil, nil, &me); err != nil {
 		return err
 	}
+	if me.ID == "" {
+		return errors.New("spotify: missing account ID")
+	}
+	s.User, s.Name = me.ID, me.DisplayName
+	// Let an in-flight refresh finish before replacing its session.
+	refreshing.Lock()
+	defer refreshing.Unlock()
 	mu.Lock()
 	defer mu.Unlock()
-	s.User, s.Name = me.ID, me.DisplayName
-	return save(s)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := writeSession(s); err != nil {
+		return fmt.Errorf("spotify: save login: %w", err)
+	}
+	cur, loadedAt = s, time.Now()
+	return nil
 }
 
-// Cancel gives up a login before Spotify sends the listener back.
-func (l *Login) Cancel() { l.once.Do(func() { close(l.cancel) }) }
-
 // token asks Spotify for tokens with form, and puts them in s.
-func (s *session) token(form url.Values) error {
+func (s *session) token(ctx context.Context, form url.Values) error {
 	form.Set("client_id", s.ClientID)
-	res, err := httpClient.PostForm(tokenURL, form)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, tokenURL, strings.NewReader(form.Encode()))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	res, err := httpClient.Do(req)
 	if err != nil {
 		return err
 	}
@@ -327,10 +363,17 @@ func (s *session) token(form url.Values) error {
 		Desc      string `json:"error_description"`
 	}
 	if err := json.NewDecoder(res.Body).Decode(&t); err != nil {
+		var networkErr net.Error
+		if errors.As(err, &networkErr) {
+			return &url.Error{Op: req.Method, URL: tokenURL, Err: err}
+		}
 		return fmt.Errorf("spotify: token: %s", res.Status)
 	}
 	if t.Error != "" {
 		return fmt.Errorf("spotify: token: %s %s", t.Error, t.Desc)
+	}
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("spotify: token: %s", res.Status)
 	}
 	s.Access = t.Access
 	if t.Refresh != "" { // a refresh may or may not bring a new one
@@ -373,7 +416,7 @@ func accessToken() (string, error) {
 			return s.Access, nil
 		}
 		next := s
-		err := next.token(url.Values{"grant_type": {"refresh_token"}, "refresh_token": {s.Refresh}})
+		err := next.token(context.Background(), url.Values{"grant_type": {"refresh_token"}, "refresh_token": {s.Refresh}})
 		if err == nil {
 			mu.Lock()
 			if err := save(&next); err != nil {

@@ -2,6 +2,7 @@ package spotify
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -61,6 +62,11 @@ func call(method, path string, query url.Values, body, out any) error {
 	if err != nil {
 		return err
 	}
+	return callWithToken(context.Background(), tok, method, path, query, body, out)
+}
+
+// callWithToken also lets login check the new user's profile before keeping the session.
+func callWithToken(ctx context.Context, tok, method, path string, query url.Values, body, out any) error {
 	u := path
 	if !strings.HasPrefix(u, "https://") {
 		u = apiBase + path
@@ -74,7 +80,10 @@ func call(method, path string, query url.Values, body, out any) error {
 	}
 	for try := 0; ; try++ {
 		pace()
-		req, _ := http.NewRequest(method, u, bytes.NewReader(payload))
+		req, err := http.NewRequestWithContext(ctx, method, u, bytes.NewReader(payload))
+		if err != nil {
+			return err
+		}
 		req.Header.Set("Authorization", "Bearer "+tok)
 		if body != nil {
 			req.Header.Set("Content-Type", "application/json")
@@ -83,12 +92,21 @@ func call(method, path string, query url.Values, body, out any) error {
 		if err != nil {
 			return err
 		}
-		b, _ := io.ReadAll(io.LimitReader(res.Body, 16<<20))
+		b, err := io.ReadAll(io.LimitReader(res.Body, 16<<20))
 		res.Body.Close()
+		if err != nil {
+			return &url.Error{Op: method, URL: u, Err: err}
+		}
 		if res.StatusCode == http.StatusTooManyRequests && try < 2 {
 			wait, _ := strconv.Atoi(res.Header.Get("Retry-After"))
 			if d := time.Duration(max(wait, 1)) * time.Second; d <= maxWait && !bytes.Contains(b, []byte("QUOTA_EXCEEDED")) {
-				time.Sleep(d)
+				timer := time.NewTimer(d)
+				select {
+				case <-ctx.Done():
+					timer.Stop()
+					return ctx.Err()
+				case <-timer.C:
+				}
 				continue
 			}
 		}
@@ -117,12 +135,6 @@ func call(method, path string, query url.Values, body, out any) error {
 type User struct {
 	ID          string `json:"id"`
 	DisplayName string `json:"display_name"`
-}
-
-// Me returns who is connected.
-func Me() (*User, error) {
-	var u User
-	return &u, call("GET", "/me", nil, nil, &u)
 }
 
 // Track is a song on Spotify.

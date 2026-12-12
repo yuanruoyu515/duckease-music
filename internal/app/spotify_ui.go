@@ -39,12 +39,12 @@ func (a *app) spotSettings(c *ui.Context, group func(string, func()), row func(s
 			})
 			if s.reconnect {
 				row("需要重新授权一次", "新版本要读取和修改“喜欢的歌曲”，Spotify 需要你再点一次同意。Client ID 不用重填", func() {
-					if s.login != nil {
-						ui.Text(c, "等待浏览器授权…").FontSize(12).TextColor(p.muted)
+					if login := s.login; login != nil {
+						ui.Text(c, login.status()).FontSize(12).TextColor(p.muted)
 						return
 					}
 					if ui.PrimaryButton(c.Key("spotify-again"), "重新连接").Clicked() {
-						a.startSpotifyLogin(func(u string) { services.OpenURL(u) })
+						a.startSpotifyLogin(c.OpenURLThen)
 					}
 				})
 			}
@@ -89,14 +89,14 @@ func (a *app) spotSettings(c *ui.Context, group func(string, func()), row func(s
 		step(5, "复制 Client ID，粘贴到下面，点连接", "在刚建好的 app 页面点 Settings 就能看到 Client ID，是 32 位字母和数字。不需要 Client Secret。点连接后浏览器会打开 Spotify 的授权页，点 Agree，再回到这里", nil)
 		ui.Row(c).Padding(4, 16, 12, 50).Gap(10).AlignItems(ui.Center).Children(func() {
 			ui.TextInput(c.Key("spotify-client"), &s.clientID).Placeholder("粘贴 Client ID").Label("Spotify Client ID").FontSize(13).Grow(1).MinWidth(0)
-			if s.login != nil {
-				ui.Text(c, "等待浏览器授权…").FontSize(12).TextColor(p.muted)
-				if ui.Button(c.Key("spotify-cancel"), "取消").Clicked() {
+			if login := s.login; login != nil {
+				ui.Text(c, login.status()).FontSize(12).TextColor(p.muted)
+				if ui.Button(c.Key("spotify-cancel"), "取消").Disabled(login.canceling).Clicked() {
 					a.cancelSpotifyLogin()
 				}
 			} else if ui.PrimaryButton(c.Key("spotify-in"), "连接").Disabled(len(strings.TrimSpace(s.clientID)) != 32).Clicked() {
 				s.clientID = strings.TrimSpace(s.clientID)
-				a.startSpotifyLogin(func(u string) { services.OpenURL(u) })
+				a.startSpotifyLogin(c.OpenURLThen)
 			}
 		})
 		if n := len(strings.TrimSpace(s.clientID)); n > 0 && n != 32 {

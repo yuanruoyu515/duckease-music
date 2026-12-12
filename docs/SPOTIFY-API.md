@@ -25,4 +25,8 @@
 
 - **连接按钮是灰的。** 回到 Spotify 后台重新复制完整的 Client ID。DuckEase 要求 32 个字符。
 - **Spotify 提示回调地址不一致。** 打开应用的 **Basic Information → Edit**，核对协议、端口 `43821` 和末尾的 `/callback`，保存后回 DuckEase 再点「连接」。
+- **一直显示「等待浏览器授权」。** 看浏览器还停在哪个域名。如果 Spotify 已跳到 `127.0.0.1`，但页面打不开，确认浏览器、VPN 或代理允许 `127.0.0.1` 走本机直连。然后回 DuckEase 取消旧的尝试，点一次「连接」，在新打开的标签页授权。
+- **浏览器收到授权，但 DuckEase 提示无法访问 Spotify。** 应用还要访问 `accounts.spotify.com` 换令牌，再访问 `api.spotify.com` 读取账号。浏览器插件的代理只对浏览器生效。使用 VPN 或按应用分流时，检查 DuckEase 本身是否能通过当前网络访问这两个域名。[Spotify PKCE 授权流程](https://developer.spotify.com/personal/documentation/web-api/concepts/authorization-code-pkce-flow)
 - **授权后报 `403`。** 确认创建应用的账号仍有 Premium。如果浏览器里用的是另一个账号，打开应用的 **User Management**，填那个账号的姓名和 Spotify 邮箱，再点 **Add user**。所有者自动有权限，还可以加 5 个账号。[Spotify 用户管理说明](https://developer.spotify.com/personal/documentation/web-api/concepts/user-management)
+
+中国大陆目前不在 Spotify 的开放地区名单里。浏览器能打开授权页时，仍要单独看 DuckEase 能否访问上面两个域名。[Spotify 开放地区](https://support.spotify.com/us/article/where-spotify-is-available/)

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"fmt"
 	"image/png"
 	"os"
@@ -15,6 +16,23 @@ import (
 	"netease-music-mygo/internal/netease"
 	"netease-music-mygo/internal/spotify"
 )
+
+// Cancel stops the app's account check even after Spotify has sent the browser back.
+func TestSpotifySettingsCancelsAccountCheck(t *testing.T) {
+	a := newTestApp()
+	a.settings = defaultSettings()
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	a.spot.login = &spotLogin{cancel: cancel, authorized: true}
+	tt := ui.NewTester(a.settingsView, 560, 2400)
+	tt.Frame()
+	if err := tt.Click("取消"); err != nil {
+		t.Fatal(err)
+	}
+	if ctx.Err() == nil || !a.spot.login.canceling {
+		t.Fatalf("account check was not canceled: %v", ctx.Err())
+	}
+}
 
 // spotApp is an app signed in to both services, with one Spotify playlist
 // of the listener's whose songs NetEase has two of.

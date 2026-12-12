@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -28,7 +30,7 @@ type spotState struct {
 	// Liked Songs': connecting again asks the listener for them.
 	reconnect bool
 
-	login    *spotify.Login // a connection waiting on the browser
+	login    *spotLogin
 	loginErr string
 
 	lists     []spotify.Playlist
@@ -48,6 +50,23 @@ type spotState struct {
 	importing spotImportDialog
 	choosing  spotChooseDialog
 	matching  spotMatchDialog
+}
+
+type spotLogin struct {
+	cancel     context.CancelFunc
+	authorized bool
+	canceling  bool
+}
+
+func (l *spotLogin) status() string {
+	switch {
+	case l.canceling:
+		return "正在取消…"
+	case l.authorized:
+		return "正在验证 Spotify 账号…"
+	default:
+		return "等待浏览器授权…"
+	}
 }
 
 // spotPage is a Spotify playlist's page: its songs, and those NetEase has.
@@ -166,50 +185,87 @@ func spotErrText(err error) string {
 	return "Spotify 请求失败：" + err.Error()
 }
 
-// startSpotifyLogin opens Spotify's page that allows the listener's app,
-// and waits for the browser to come back, for up to five minutes.
-func (a *app) startSpotifyLogin(open func(string)) {
-	l, err := spotify.StartLogin(a.spot.clientID)
-	if err != nil {
-		a.spot.loginErr = strings.TrimPrefix(err.Error(), "spotify: ")
+// startSpotifyLogin keeps one attempt open across Settings and Liked Songs.
+func (a *app) startSpotifyLogin(open func(string, func(error))) {
+	if a.spot.login != nil {
 		return
 	}
-	a.spot.login, a.spot.loginErr = l, ""
-	open(l.URL)
+	l, err := spotify.StartLogin(a.spot.clientID)
+	if err != nil {
+		a.spot.loginErr = spotLoginHint(err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	pending := &spotLogin{cancel: cancel}
+	a.spot.login, a.spot.loginErr = pending, ""
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
-		err := l.Wait(ctx)
-		id, name := spotifyAccount()
-		again := spotify.NeedsReconnect()
+		err := l.Wait(ctx, func() {
+			a.post(func() {
+				if a.spot.login == pending {
+					pending.authorized = true
+				}
+			})
+		})
+		var id, name string
+		var again bool
+		if err == nil {
+			id, name = spotifyAccount()
+			again = spotify.NeedsReconnect()
+		}
 		a.post(func() {
-			if a.spot.login != l {
+			if a.spot.login != pending {
 				return
 			}
 			a.spot.login = nil
 			if err != nil {
-				if !errors.Is(err, context.DeadlineExceeded) && !strings.Contains(err.Error(), "closed") {
-					a.spot.loginErr = "没有连接上：" + spotLoginHint(err)
+				if !pending.canceling {
+					a.spot.loginErr = spotLoginHint(err)
 				}
 				return
 			}
 			a.spot.user, a.spot.name, a.spot.reconnect = id, name, again
 			delete(a.spot.pages, spotify.LikedID)
+			if a.route.page == pageSpotify && spotify.IsLiked(a.route.query) {
+				a.loadSpotPage(a.route.query)
+			}
 			a.loadSpotLists()
 		})
 	}()
+	open(l.URL, func(err error) {
+		if err != nil && a.spot.login == pending && !pending.canceling {
+			a.spot.loginErr = "无法打开浏览器。请检查系统的默认浏览器，再点「连接」。"
+			a.cancelSpotifyLogin()
+			a.redraw()
+		}
+	})
 }
 
 // spotLoginHint says what a failed connection most likely needs.
 func spotLoginHint(err error) string {
 	msg := strings.TrimPrefix(err.Error(), "spotify: ")
+	var request *url.Error
+	var listen *net.OpError
 	switch {
+	case errors.As(err, &request):
+		if target, parseErr := url.Parse(request.URL); parseErr == nil && target.Hostname() != "" {
+			return "DuckEase 无法访问 " + target.Hostname() + "。请检查 VPN 或代理是否也对 DuckEase 生效。"
+		}
+		return "DuckEase 无法访问 Spotify。请检查 VPN 或代理是否也对 DuckEase 生效。"
+	case errors.As(err, &listen) && listen.Op == "listen":
+		return "无法打开本机回调端口 43821。请关闭其他正在连接 Spotify 的 DuckEase 实例后重试。"
+	case errors.Is(err, context.DeadlineExceeded):
+		return "Spotify 授权超时。请查看浏览器提示，并确认 VPN 或代理允许访问本机地址 127.0.0.1。"
 	case strings.Contains(msg, "INVALID_CLIENT") || strings.Contains(msg, "invalid_client"):
 		return "Client ID 不对，回 Dashboard 再复制一次"
 	case strings.Contains(msg, "redirect"):
 		return "Redirect URI 不一致，确认 Dashboard 里填的是 " + spotify.RedirectURI
 	case strings.Contains(msg, "access_denied"):
 		return "在浏览器里点了取消"
+	case msg == "missing authorization code":
+		return "Spotify 没有返回授权码。请从 DuckEase 重新打开授权页。"
+	case strings.HasPrefix(msg, "save login:"):
+		return "无法保存 Spotify 登录，请检查 DuckEase 是否能访问系统钥匙串。"
 	case strings.Contains(msg, "403"):
 		return "Spotify 拒绝了：app 所有者需要 Premium，别人用要先加进 app 的 User Management"
 	}
@@ -218,12 +274,14 @@ func spotLoginHint(err error) string {
 
 func (a *app) cancelSpotifyLogin() {
 	if a.spot.login != nil {
-		a.spot.login.Cancel()
-		a.spot.login = nil
+		a.spot.login.canceling = true
+		a.spot.login.cancel()
 	}
 }
 
 func (a *app) disconnectSpotify() {
+	a.cancelSpotifyLogin()
+	a.spot.login = nil
 	// The keychain may ask, and a refresh under way holds the session.
 	go spotify.Disconnect()
 	a.spot.user, a.spot.name, a.spot.lists, a.spot.pages, a.spot.reconnect, a.spot.liked = "", "", nil, nil, false, -1
@@ -569,9 +627,16 @@ func (a *app) spotifyPage(c *ui.Context) {
 	pg := a.spot.pages[id]
 	pl := a.spotPlaylist(id)
 	if spotify.IsLiked(id) && a.spot.reconnect {
-		services := c.Services()
-		a.centered(c, "读取 Spotify 喜欢的歌曲需要多一项授权，重新连接一次 Spotify 就好", func() {
-			a.startSpotifyLogin(func(u string) { services.OpenURL(u) })
+		if login := a.spot.login; login != nil {
+			a.centered(c, login.status(), nil)
+			return
+		}
+		msg := a.spot.loginErr
+		if msg == "" {
+			msg = "读取 Spotify 喜欢的歌曲需要多一项授权，重新连接一次 Spotify 就好"
+		}
+		a.centered(c, msg, func() {
+			a.startSpotifyLogin(c.OpenURLThen)
 		})
 		return
 	}
