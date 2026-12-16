@@ -130,12 +130,12 @@ LIVE=1 CGO_ENABLED=0 go test ./internal/netease/ -run Live -count=1 -v
 
 ### 还活着的参考项目
 
-接口失效、被风控、加密方式变了，先去这些项目看最近的提交和 issue。别人多半已经踩过坑，也常有人先发现网易云的改动。下表是 2026-11-08 查的状态，用之前先确认它还在更新。
+接口失效、被风控、加密方式变了，先去这些项目看最近的提交和 issue。别人多半已经踩过坑，也常有人先发现网易云的改动。下表是 2026-11-08 查的状态（Go 实现两行 2026-12-15 复查过），用之前先确认它还在更新。
 
 | 项目 | 状态（2026-11-08） | 主要参考什么 |
 |---|---|---|
-| [NeteaseCloudMusicApiEnhanced/api-enhanced](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced) | 活跃，11-06 还有提交 | **首选**。原 NeteaseCloudMusicApi 的接续版。`util/request.js` 是请求头、Cookie、加密方式（eapi、xeapi、neapi）的权威参考，`module/` 下每个接口一个文件，`util/config.json` 有各个域名。issue 区最早出现接口变化和风控的讨论 |
-| [go-musicfox/go-musicfox](https://github.com/go-musicfox/go-musicfox) | 活跃（10-21） | 同样是 Go 写的终端客户端，接口层在 [go-musicfox/netease-music](https://github.com/go-musicfox/netease-music)（04-26 最后提交）。Go 实现可以直接对照着抄 |
+| [go-musicfox/go-musicfox](https://github.com/go-musicfox/go-musicfox) | 活跃（12-15） | **首选**。同样是 Go 写的终端客户端，接口层在 [go-musicfox/netease-music](https://github.com/go-musicfox/netease-music)（11-27 有提交）。Go 实现可以直接对照着抄 |
+| [chaunsin/netease-cloud-music](https://github.com/chaunsin/netease-cloud-music) | 活跃（12-13） | Go 写的网易云接口库和命令行工具，可以和 go-musicfox 互相对照 |
 | [algerkong/AlgerMusicPlayer](https://github.com/algerkong/AlgerMusicPlayer) | 活跃（10-28），1.7 万星 | 桌面客户端，播放地址出问题时看它的修复，比如 11-08 的 PR #785 修了取歌曲地址 |
 | [stark81/VutronMusic](https://github.com/stark81/VutronMusic) | 活跃（11-02） | 桌面客户端，YesPlayMusic 一路的后继 |
 | [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic) | 有提交（10-10） | 老牌客户端，issue 多，历史问题好搜 |
@@ -143,7 +143,9 @@ LIVE=1 CGO_ENABLED=0 go test ./internal/netease/ -run Live -count=1 -v
 | [feeluown/FeelUOwn](https://github.com/feeluown/FeelUOwn) | 活跃（10-23） | Python 客户端，网易云插件是 feeluown/feeluown-netease |
 | [jinghuashang/Hydrogen-Music](https://github.com/jinghuashang/Hydrogen-Music) | 活跃（11-08） | 碰到 `-460` 时可以看它的节流和熔断做法 |
 
-已经不能用的：Binaryify/NeteaseCloudMusicApi 于 2024 年归档；SPlayer 已归档（2026-06）；egoist/mygo-cloudmusic 是本项目原仓库，已下线。
+已经不能用的：Binaryify/NeteaseCloudMusicApi 于 2024 年归档；SPlayer 已归档（2026-06）；egoist/mygo-cloudmusic 是本项目原仓库，已下线；NeteaseCloudMusicApiEnhanced/api-enhanced 于 2026-12-11 以版权原因清空代码并归档，issue 区还能只读访问。
+
+api-enhanced 的最后完整版本是 `75e6d4d`（2026-12-11，2130 个提交），从 fork [chaunsin/api-enhanced](https://github.com/chaunsin/api-enhanced) 克隆一份放在仓库外面当离线参考（本机在 `~/Program/CodingProject/reference/api-enhanced`，不进本仓库）。`util/request.js` 是请求头、Cookie 和 eapi、xeapi、neapi 三种加密方式的权威参考，`module/` 下每个接口一个文件，`util/config.json` 有各个域名。它不会再更新，网易改了接口就只能对照上面还活着的项目。
 
 ### 2026-11 已知线索：`-460` 和取歌曲地址
 
@@ -158,7 +160,7 @@ LIVE=1 CGO_ENABLED=0 go test ./internal/netease/ -run Live -count=1 -v
 
 按出事概率从高到低：
 
-1. **网易云接口。** eapi 的客户端身份（`eapi.go` 里的 `appver` 3.1.17.204416、`versioncode` 140、`eapiKey`）被淘汰时，登录、取歌曲地址、逐字歌词会一起坏。取地址接口 `/api/song/enhance/player/url/v1` 的路径或字段（`level`、`freeTrialInfo`）改了，就会能登录但放不了歌。`privilege` 的 `st`、`pl` 改名，灰色歌的判断会全错。CDN 开始校验 Referer 或 User-Agent 时，地址拿得到但下载 403。`-460` 风控收紧时，30 秒冷却（`blockCooldown`）可能不够。最早的信号在 api-enhanced 的 issue 区和 `util/request.js`。
+1. **网易云接口。** eapi 的客户端身份（`eapi.go` 里的 `appver` 3.1.17.204416、`versioncode` 140、`eapiKey`）被淘汰时，登录、取歌曲地址、逐字歌词会一起坏。取地址接口 `/api/song/enhance/player/url/v1` 的路径或字段（`level`、`freeTrialInfo`）改了，就会能登录但放不了歌。`privilege` 的 `st`、`pl` 改名，灰色歌的判断会全错。CDN 开始校验 Referer 或 User-Agent 时，地址拿得到但下载 403。`-460` 风控收紧时，30 秒冷却（`blockCooldown`）可能不够。以前最早的信号在 api-enhanced 的 issue 区；它归档以后，改看 go-musicfox 和 Hydrogen-Music 的提交与 issue。
 2. **GD音乐台。** 停服、换域名、改返回字段（`url`、`br`、`size`）或收紧频率限制（现在是 5 分钟 50 次）。功能默认关闭，出事也只是降级成无法播放。
 3. **GitHub Release。** 更新检查读 `releases/latest`。发版时标签必须是 `v<版本>`，附 `.dmg`，不能勾预发布：预发布不会被 latest 返回，老版本就收不到提示。
 4. **macOS。** 对 ad hoc 签名、未公证 App 的拦截越来越严，这是分发上最大的风险。钥匙串政策变化可能读不出登录态。Icon Composer 格式变了要重新导出图标。
@@ -171,9 +173,9 @@ LIVE=1 CGO_ENABLED=0 go test ./internal/netease/ -run Live -count=1 -v
 
 ### 节奏
 
-- 每次发版前：`LIVE=1` 接口测试（含 `FallbackURLLive`）；看 MyGo Music 最近改了 `internal/player`、`internal/lyrics` 的什么；看 api-enhanced 最新 issue。
+- 每次发版前：`LIVE=1` 接口测试（含 `FallbackURLLive`）；看 MyGo Music 最近改了 `internal/player`、`internal/lyrics` 的什么；看 go-musicfox、Hydrogen-Music 最新的 issue 和提交。
 - 每月：Go 小版本、`govulncheck`。
-- 出播放问题：先看日志，再去 MyGo Music 找修复，再看 api-enhanced、AlgerMusicPlayer。
+- 出播放问题：先看日志，再去 MyGo Music 找修复，再看 go-musicfox、AlgerMusicPlayer、Hydrogen-Music，需要对照请求细节时翻本地的 api-enhanced 离线副本。
 - 有空再移植 `c360a84`（封面按显示尺寸下载）。
 
 ## 风险提醒
